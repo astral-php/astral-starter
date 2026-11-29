@@ -1,18 +1,15 @@
 /**
- * Nova — config 100 % JS (CDN / local).
- * Modifier ce fichier pour thème, mode et URLs d’assets.
- * Chargé avant nova-boot.js — aucun passage PHP.
+ * Nova — config starter (minimal).
+ * Premium × green + fond page blanc (canvas pale).
  */
 window.NovaConfig = {
+  univers: 'premium',
   theme: 'green',
-  mode: 'light', // light | dark | system
+  mode: 'light',
+  canvas: 'pale',
   storageKey: 'astral-nova-mode',
-  /**
-   * cdn  → CSS/icons/JS via jsDelivr
-   * local → tout sous /assets/nova/
-   */
-  source: 'cdn',
-  version: '1.2.0',
+  source: 'local',
+  version: '1.5.0-dev',
   assets: {
     cdn: {
       css: 'https://cdn.jsdelivr.net/gh/astral-php/astral-nova-css@1.2.0/dist/nova.min.css',

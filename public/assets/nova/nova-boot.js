@@ -30,8 +30,18 @@
     root.removeAttribute('data-nova-mode-preference');
   }
 
+  if (cfg.univers) {
+    root.setAttribute('data-nova-univers', cfg.univers);
+  }
+
   if (cfg.theme) {
     root.setAttribute('data-nova-theme', cfg.theme);
+  }
+
+  if (cfg.canvas === 'pale') {
+    root.setAttribute('data-nova-canvas', 'pale');
+  } else if (cfg.canvas === 'brand') {
+    root.removeAttribute('data-nova-canvas');
   }
 
   var initialMode = cfg.mode || 'light';

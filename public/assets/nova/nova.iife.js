@@ -1,7 +1,36 @@
 (() => {
   // src/javascript/theme.js
   var THEMES = /* @__PURE__ */ new Set(["white", "blue", "maroon-light", "red", "indigo", "orange", "green"]);
+  var UNIVERS_CANONICAL = /* @__PURE__ */ new Set([
+    "editorial-dark",
+    "swiss-minimal-light",
+    "saas-tech-modern",
+    "warm-atelier-light",
+    "dev",
+    "premium",
+    "family",
+    "atelier-black"
+  ]);
+  var UNIVERS_ALIASES = {
+    "swiss-light": "swiss-minimal-light",
+    tech: "saas-tech-modern",
+    "saas-atelier-light": "warm-atelier-light",
+    /** Direction docs / site framework (ex. astral-php.dev) */
+    "astral-dev": "dev",
+    /** Parchment storybook (Family brief) */
+    "storybook-parchment": "family",
+    /** Studio minimal gold / noir */
+    "atelier-noir": "atelier-black"
+  };
   var MODES = /* @__PURE__ */ new Set(["light", "dark", "system"]);
+  var CANVAS = /* @__PURE__ */ new Set(["brand", "pale"]);
+  var CANVAS_PALE_BLOCKED = /* @__PURE__ */ new Set(["family", "atelier-black", "editorial-dark", "dev"]);
+  var CANVAS_PALE_UNIVERS = /* @__PURE__ */ new Set([
+    "swiss-minimal-light",
+    "saas-tech-modern",
+    "warm-atelier-light",
+    "premium"
+  ]);
   function rootElement() {
     return typeof document !== "undefined" ? document.documentElement : null;
   }
@@ -10,9 +39,16 @@
     if (mode !== "system") return mode;
     return typeof window !== "undefined" && ((_a2 = window.matchMedia) == null ? void 0 : _a2.call(window, "(prefers-color-scheme: dark)").matches) ? "dark" : "light";
   }
+  function resolveUnivers(name) {
+    var _a2;
+    return (_a2 = UNIVERS_ALIASES[name]) != null ? _a2 : name;
+  }
   var theme = {
     names: [...THEMES],
+    universNames: [...UNIVERS_CANONICAL],
+    universAliases: { ...UNIVERS_ALIASES },
     modes: [...MODES],
+    canvasNames: [...CANVAS],
     set(name) {
       if (!THEMES.has(name)) throw new TypeError(`Unknown Nova theme: ${name}`);
       const root = rootElement();
@@ -22,10 +58,75 @@
       var _a2, _b;
       return (_b = (_a2 = rootElement()) == null ? void 0 : _a2.dataset.novaTheme) != null ? _b : null;
     },
+    clear() {
+      const root = rootElement();
+      if (root) delete root.dataset.novaTheme;
+    },
+    /** v1.5 — univers sectoriel (data-nova-univers), alias acceptés */
+    setUnivers(name) {
+      const canonical = resolveUnivers(name);
+      if (!UNIVERS_CANONICAL.has(canonical)) throw new TypeError(`Unknown Nova univers: ${name}`);
+      const root = rootElement();
+      if (root) root.dataset.novaUnivers = canonical;
+    },
+    getUnivers() {
+      var _a2, _b;
+      return (_b = (_a2 = rootElement()) == null ? void 0 : _a2.dataset.novaUnivers) != null ? _b : null;
+    },
+    clearUnivers() {
+      const root = rootElement();
+      if (root) delete root.dataset.novaUnivers;
+    },
+    /** Univers « premium » = typo seule ; les couleurs viennent de data-nova-theme */
+    isPaletteUnivers(name = this.getUnivers()) {
+      return resolveUnivers(name != null ? name : "") === "premium";
+    },
+    /**
+     * Canvas pale — toute couleur Premium (7) + palettes apps + swiss/tech/atelier.
+     * Exclus : family, atelier-black, editorial-dark, dev.
+     */
+    supportsCanvasPale(universName = this.getUnivers(), themeName = this.get()) {
+      const u = resolveUnivers(universName != null ? universName : "") || null;
+      if (u && CANVAS_PALE_BLOCKED.has(u)) return false;
+      if (u === "premium") return true;
+      if (themeName && THEMES.has(themeName) && (!u || CANVAS_PALE_UNIVERS.has(u))) return true;
+      if (!u && themeName && THEMES.has(themeName)) return true;
+      if (u && CANVAS_PALE_UNIVERS.has(u)) return true;
+      return false;
+    },
+    setCanvas(name) {
+      if (!CANVAS.has(name)) throw new TypeError(`Unknown Nova canvas: ${name}`);
+      const root = rootElement();
+      if (!root) return;
+      if (name === "brand") {
+        delete root.dataset.novaCanvas;
+        return;
+      }
+      if (!this.supportsCanvasPale()) {
+        delete root.dataset.novaCanvas;
+        return;
+      }
+      if (name === "pale" && this.getMode() === "dark") {
+        this.setMode("light");
+      }
+      root.dataset.novaCanvas = name;
+    },
+    getCanvas() {
+      var _a2, _b;
+      return (_b = (_a2 = rootElement()) == null ? void 0 : _a2.dataset.novaCanvas) != null ? _b : "brand";
+    },
+    clearCanvas() {
+      const root = rootElement();
+      if (root) delete root.dataset.novaCanvas;
+    },
     setMode(mode) {
       if (!MODES.has(mode)) throw new TypeError(`Unknown Nova mode: ${mode}`);
       const root = rootElement();
       if (!root) return;
+      const u = this.getUnivers();
+      if ((u === "atelier-black" || u === "atelier-noir") && mode !== "dark") {
+        mode = "dark";
+      }
       if (mode === "system") {
         root.dataset.novaMode = resolvedMode("system");
         root.dataset.novaModePreference = "system";
