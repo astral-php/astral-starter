@@ -4,6 +4,8 @@ Application **from scratch** pour [Astral](https://github.com/astral-php) — au
 
 [![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net)
 [![Version](https://img.shields.io/badge/version-2.2.2-blue)](./CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Tests](https://img.shields.io/badge/tests-PHPUnit-9933CC)](./phpunit.xml)
 
 > Écosystème : [Astral MVC](https://github.com/astral-php/astral) · [Packagist astral-php](https://packagist.org/packages/astral-php/)  
 > Feuille **2.2** : fusion du bac `astral-starter-nova` (Nova 1.1 + CLI).
