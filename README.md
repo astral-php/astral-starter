@@ -25,13 +25,13 @@ Puis http://127.0.0.1:8082 → **Créer le compte admin** (`/register`).
 
 - PHP `^8.3`
 - `astral-php/astral-core` `^2.1` (ligne CLI 2.2 en local / tag à venir)
-- `astral-php/astral-nova-design` `^1.1`
+- `astral-php/astral-nova-design` `^1.2` (css `^1.5` · template `^1.2` · icons `^1.0`)
 
 ## Contenu
 
 | Élément | Statut |
 |---------|--------|
-| Nova Design (css · icons · template-nova) | ✅ ^1.1 |
+| Nova Design (css · icons · template-nova) | ✅ ^1.2 (Premium 1.5) |
 | CLI `php astral` (+ `bin/console`) | ✅ |
 | `composer nova:publish` | ✅ |
 | Login / register / admin users | ✅ |
@@ -58,7 +58,7 @@ Boot : [`public/assets/nova/nova-boot.js`](./public/assets/nova/nova-boot.js) (i
 | `source` | Usage |
 |----------|--------|
 | `local` | tout sous `/assets/nova/` (offline) |
-| `cdn` (défaut) | CSS + JS IIFE `@1.2.0` · icons `@1.0.0` |
+| `cdn` | CSS + JS IIFE `@1.5.0` · icons `@1.0.0` |
 
 ```bash
 composer nova:publish   # mode local : après composer update Nova

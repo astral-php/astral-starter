@@ -15,7 +15,7 @@
   "require": {
     "php": "^8.3",
     "astral-php/astral-core": "^2.2",
-    "astral-php/astral-nova-design": "^1.1"
+    "astral-php/astral-nova-design": "^1.2"
   },
   "require-dev": {
     "phpunit/phpunit": "^9.6 || ^10.5 || ^11.0",

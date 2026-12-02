@@ -1,15 +1,21 @@
 # Changelog
 
-## [2.2.2] — 2026-11-29
+## [2.2.2] — 2026-11-29 / 2026-12-02
 
 ### Ajouté
 
 - Accueil : bannière **premier compte = administrateur** si BDD vide
 - Alignement layouts / assets Nova **Premium 1.5** (canvas pale, green)
 
+### Corrigé (2026-12-02)
+
+- Require `astral-nova-design:^1.2` (css `^1.5` · template `^1.2`)
+- `nova-config.js` CDN `@1.5.0` · `version: '1.5.0'`
+- README / `APP_VERSION` alignés
+
 ### Notes
 
-- Consomme le contrat **nova-css 1.5** + **template-nova 1.2** (via nova-design / assets publiés)
+- Consomme le contrat **nova-css 1.5** + **template-nova 1.2** (via nova-design)
 
 ## [2.2.1] — 2026-11-20
 
