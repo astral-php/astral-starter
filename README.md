@@ -3,7 +3,7 @@
 Application **from scratch** pour [Astral](https://github.com/astral-php) — auth, admin utilisateurs, **Nova Design**, CLI `php astral`.
 
 [![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net)
-[![Version](https://img.shields.io/badge/version-2.2.2-blue)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.3-blue)](./CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Tests](https://img.shields.io/badge/tests-PHPUnit-9933CC)](./phpunit.xml)
 
@@ -25,7 +25,7 @@ Puis http://127.0.0.1:8082 → **Créer le compte admin** (`/register`).
 
 - PHP `^8.3`
 - `astral-php/astral-core` `^2.1` (ligne CLI 2.2 en local / tag à venir)
-- `astral-php/astral-nova-design` `^1.2` (css `^1.5` · template `^1.2` · icons `^1.0`)
+- `astral-php/astral-nova-design` `^1.3` (css `^1.6` · template `^1.3` · icons `^1.0`)
 
 ## Contenu
 
@@ -58,7 +58,7 @@ Boot : [`public/assets/nova/nova-boot.js`](./public/assets/nova/nova-boot.js) (i
 | `source` | Usage |
 |----------|--------|
 | `local` | tout sous `/assets/nova/` (offline) |
-| `cdn` | CSS + JS IIFE `@1.5.0` · icons `@1.0.0` |
+| `cdn` | CSS + JS IIFE `@1.6.0` · icons `@1.0.0` |
 
 ```bash
 composer nova:publish   # mode local : après composer update Nova

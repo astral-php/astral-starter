@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.2.3] — 2026-12-06
+
+- `astral-php/astral-nova-design` **`^1.3`** (css `^1.6` · template `^1.3` · icons `^1.0`).
+- Alignement vague Nova **1.6** (motion / direction côté design system ; apps inchangées sans motion).
+
 ## [2.2.2] — 2026-11-29 / 2026-12-02
 
 ### Ajouté
