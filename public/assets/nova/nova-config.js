@@ -9,12 +9,12 @@ window.NovaConfig = {
   canvas: 'pale',
   storageKey: 'astral-nova-mode',
   source: 'local',
-  version: '1.6.0',
+  version: '1.6.1',
   assets: {
     cdn: {
-      css: 'https://cdn.jsdelivr.net/gh/astral-php/astral-nova-css@1.6.0/dist/nova.min.css',
+      css: 'https://cdn.jsdelivr.net/gh/astral-php/astral-nova-css@1.6.1/dist/nova.min.css',
       icons: 'https://cdn.jsdelivr.net/gh/astral-php/astral-nova-icons@1.0.0/dist/nova-icons.css',
-      js: 'https://cdn.jsdelivr.net/gh/astral-php/astral-nova-css@1.6.0/dist/nova.iife.min.js',
+      js: 'https://cdn.jsdelivr.net/gh/astral-php/astral-nova-css@1.6.1/dist/nova.iife.min.js',
     },
     local: {
       css: '/assets/nova/nova.css',

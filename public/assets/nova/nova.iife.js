@@ -406,6 +406,6 @@
   var Nova = { theme, interactions, createInteractions, showToast };
   var _a;
   if (typeof window !== "undefined") {
-    window.Nova = (_a = window.Nova) != null ? _a : Nova;
+    window.Nova = Object.assign((_a = window.Nova) != null ? _a : {}, Nova);
   }
 })();

@@ -1977,7 +1977,9 @@
     border-radius: inherit;
     background: var(--nova-primary);
     height: 100%;
-    transition: width var(--nova-transition-normal, .22s ease);
+    transform: scaleX(var(--nova-progress, 1));
+    transform-origin: 0;
+    transition: transform var(--nova-transition-normal, .22s ease);
     display: block;
   }
 
