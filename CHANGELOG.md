@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.2.5] — 2026-12-11
+
+- Alignement **Nova CSS 1.6.2** via `astral-nova-design` **1.3.2**.
+- `nova-config.js` CDN / version → `@1.6.2` · assets locaux republish.
+
 ## [2.2.4] — 2026-12-11
 
 - Alignement **Nova CSS 1.6.1** via `astral-nova-design` **1.3.1** (contrainte `^1.3` inchangée).

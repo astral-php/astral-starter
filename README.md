@@ -3,7 +3,7 @@
 Application **from scratch** pour [Astral](https://github.com/astral-php) — auth, admin utilisateurs, **Nova Design**, CLI `php astral`.
 
 [![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net)
-[![Version](https://img.shields.io/badge/version-2.2.4-blue)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.5-blue)](./CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Tests](https://img.shields.io/badge/tests-PHPUnit-9933CC)](./phpunit.xml)
 
@@ -58,7 +58,7 @@ Boot : [`public/assets/nova/nova-boot.js`](./public/assets/nova/nova-boot.js) (i
 | `source` | Usage |
 |----------|--------|
 | `local` | tout sous `/assets/nova/` (offline) |
-| `cdn` | CSS + JS IIFE `@1.6.1` · icons `@1.0.0` |
+| `cdn` | CSS + JS IIFE `@1.6.2` · icons `@1.0.0` |
 
 ```bash
 composer nova:publish   # mode local : après composer update Nova

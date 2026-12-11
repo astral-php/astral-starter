@@ -1081,7 +1081,7 @@
     color-scheme: dark;
   }
 
-  [data-nova-theme]:not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]) {
+  [data-nova-theme]:not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]):not([data-nova-univers="editorial-dark"]):not([data-nova-univers="dev"]):not([data-nova-univers="astral-dev"]) {
     --nova-surface: color-mix(in oklch, var(--nova-primary) 4%, #fff);
     --nova-surface-hover: color-mix(in oklch, var(--nova-primary) 7%, #fff);
     --nova-surface-elevated: #fff;
@@ -1093,11 +1093,11 @@
     --nova-table-stripe: color-mix(in oklch, var(--nova-primary) 6%, #fff);
   }
 
-  [data-nova-theme]:not([data-nova-canvas="pale"]):not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]) {
+  [data-nova-theme]:not([data-nova-canvas="pale"]):not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]):not([data-nova-univers="editorial-dark"]):not([data-nova-univers="dev"]):not([data-nova-univers="astral-dev"]) {
     --nova-background: color-mix(in oklch, var(--nova-primary) 3%, #fafafa);
   }
 
-  [data-nova-theme][data-nova-mode="dark"]:not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]) {
+  [data-nova-theme][data-nova-mode="dark"]:not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]):not([data-nova-univers="editorial-dark"]):not([data-nova-univers="dev"]):not([data-nova-univers="astral-dev"]) {
     --nova-background: color-mix(in oklch, var(--nova-primary) 6%, #0c0c0f);
     --nova-surface: color-mix(in oklch, var(--nova-primary) 8%, #141418);
     --nova-surface-hover: color-mix(in oklch, var(--nova-primary) 12%, #1a1a20);
@@ -1110,14 +1110,14 @@
     --nova-table-stripe: color-mix(in oklch, var(--nova-primary) 10%, var(--nova-surface));
   }
 
-  [data-nova-univers]:not([data-nova-theme]):not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]):not([data-nova-univers="premium"]) {
+  [data-nova-univers]:not([data-nova-theme]):not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]):not([data-nova-univers="editorial-dark"]):not([data-nova-univers="dev"]):not([data-nova-univers="astral-dev"]):not([data-nova-univers="premium"]) {
     --nova-primary-soft: color-mix(in oklch, var(--nova-primary) 8%, transparent);
     --nova-card-bg: #fff;
     --nova-table-bg: #fff;
     --nova-table-stripe: color-mix(in oklch, var(--nova-primary) 6%, #fff);
   }
 
-  [data-nova-univers]:not([data-nova-theme]):not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]):not([data-nova-univers="premium"])[data-nova-mode="dark"] {
+  [data-nova-univers]:not([data-nova-theme]):not([data-nova-surface="raw"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]):not([data-nova-univers="editorial-dark"]):not([data-nova-univers="dev"]):not([data-nova-univers="astral-dev"]):not([data-nova-univers="premium"])[data-nova-mode="dark"] {
     --nova-primary-soft: color-mix(in oklch, var(--nova-primary) 14%, transparent);
     --nova-card-bg: var(--nova-surface-elevated, var(--nova-surface));
     --nova-table-bg: var(--nova-surface);
@@ -1136,7 +1136,7 @@
     --nova-table-stripe: color-mix(in oklch, var(--nova-primary) 10%, var(--nova-surface));
   }
 
-  [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-theme], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="premium"][data-nova-theme], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="swiss-minimal-light"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="swiss-light"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="saas-tech-modern"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="tech"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="warm-atelier-light"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="saas-atelier-light"] {
+  [data-nova-canvas="pale"]:not([data-nova-mode="dark"]):not([data-nova-univers="family"]):not([data-nova-univers="storybook-parchment"]):not([data-nova-univers="atelier-black"]):not([data-nova-univers="atelier-noir"]):not([data-nova-univers="editorial-dark"]):not([data-nova-univers="dev"]):not([data-nova-univers="astral-dev"])[data-nova-theme], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="premium"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="premium"][data-nova-theme], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="swiss-minimal-light"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="swiss-light"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="saas-tech-modern"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="tech"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="warm-atelier-light"], [data-nova-canvas="pale"]:not([data-nova-mode="dark"])[data-nova-univers="saas-atelier-light"] {
     --nova-background: #fff;
   }
 

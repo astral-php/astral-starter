@@ -31,6 +31,9 @@
     "warm-atelier-light",
     "premium"
   ]);
+  var NOVA_SHELL_OVERLAY_MQ = "(width <= 64rem)";
+  var systemModeMql = null;
+  var systemModeHandler = null;
   function rootElement() {
     return typeof document !== "undefined" ? document.documentElement : null;
   }
@@ -43,16 +46,59 @@
     var _a2;
     return (_a2 = UNIVERS_ALIASES[name]) != null ? _a2 : name;
   }
+  function stopSystemModeListener() {
+    if (systemModeMql && systemModeHandler) {
+      systemModeMql.removeEventListener("change", systemModeHandler);
+    }
+    systemModeMql = null;
+    systemModeHandler = null;
+  }
+  function startSystemModeListener(root) {
+    stopSystemModeListener();
+    if (typeof window === "undefined" || !window.matchMedia || !root) return;
+    systemModeMql = window.matchMedia("(prefers-color-scheme: dark)");
+    systemModeHandler = () => {
+      if (root.dataset.novaModePreference === "system") {
+        root.dataset.novaMode = systemModeMql.matches ? "dark" : "light";
+      }
+    };
+    systemModeMql.addEventListener("change", systemModeHandler);
+  }
+  function normalizeThemeState(api) {
+    const root = rootElement();
+    if (!root) return;
+    const u = api.getUnivers();
+    if (u === "atelier-black") {
+      const pref = root.dataset.novaModePreference;
+      if (pref !== "system") {
+        root.dataset.novaModePreference = pref || api.getMode() || "dark";
+      }
+      root.dataset.novaMode = "dark";
+      stopSystemModeListener();
+    }
+    if (!api.supportsCanvasPale() && api.getCanvas() === "pale") {
+      delete root.dataset.novaCanvas;
+    }
+    if (api.getCanvas() === "pale" && api.getMode() === "dark") {
+      if (!root.dataset.novaModePreference) {
+        root.dataset.novaModePreference = "dark";
+      }
+      root.dataset.novaMode = "light";
+      stopSystemModeListener();
+    }
+  }
   var theme = {
     names: [...THEMES],
     universNames: [...UNIVERS_CANONICAL],
     universAliases: { ...UNIVERS_ALIASES },
     modes: [...MODES],
     canvasNames: [...CANVAS],
+    canvasPaleBlocked: [...CANVAS_PALE_BLOCKED],
     set(name) {
       if (!THEMES.has(name)) throw new TypeError(`Unknown Nova theme: ${name}`);
       const root = rootElement();
       if (root) root.dataset.novaTheme = name;
+      normalizeThemeState(this);
     },
     get() {
       var _a2, _b;
@@ -61,6 +107,7 @@
     clear() {
       const root = rootElement();
       if (root) delete root.dataset.novaTheme;
+      normalizeThemeState(this);
     },
     /** v1.5 — univers sectoriel (data-nova-univers), alias acceptés */
     setUnivers(name) {
@@ -68,6 +115,7 @@
       if (!UNIVERS_CANONICAL.has(canonical)) throw new TypeError(`Unknown Nova univers: ${name}`);
       const root = rootElement();
       if (root) root.dataset.novaUnivers = canonical;
+      normalizeThemeState(this);
     },
     getUnivers() {
       var _a2, _b;
@@ -76,6 +124,7 @@
     clearUnivers() {
       const root = rootElement();
       if (root) delete root.dataset.novaUnivers;
+      normalizeThemeState(this);
     },
     /** Univers « premium » = typo seule ; les couleurs viennent de data-nova-theme */
     isPaletteUnivers(name = this.getUnivers()) {
@@ -106,8 +155,12 @@
         delete root.dataset.novaCanvas;
         return;
       }
-      if (name === "pale" && this.getMode() === "dark") {
-        this.setMode("light");
+      if (this.getMode() === "dark") {
+        if (!root.dataset.novaModePreference) {
+          root.dataset.novaModePreference = "dark";
+        }
+        root.dataset.novaMode = "light";
+        stopSystemModeListener();
       }
       root.dataset.novaCanvas = name;
     },
@@ -124,15 +177,25 @@
       const root = rootElement();
       if (!root) return;
       const u = this.getUnivers();
-      if ((u === "atelier-black" || u === "atelier-noir") && mode !== "dark") {
+      if (u === "atelier-black" && mode !== "dark" && mode !== "system") {
         mode = "dark";
       }
       if (mode === "system") {
         root.dataset.novaMode = resolvedMode("system");
         root.dataset.novaModePreference = "system";
+        if (u === "atelier-black") {
+          root.dataset.novaMode = "dark";
+          stopSystemModeListener();
+        } else {
+          startSystemModeListener(root);
+        }
       } else {
         root.dataset.novaMode = mode;
         delete root.dataset.novaModePreference;
+        stopSystemModeListener();
+      }
+      if (this.getCanvas() === "pale" && root.dataset.novaMode === "dark") {
+        delete root.dataset.novaCanvas;
       }
     },
     getMode() {
@@ -142,6 +205,10 @@
     getModePreference() {
       var _a2, _b;
       return (_b = (_a2 = rootElement()) == null ? void 0 : _a2.dataset.novaModePreference) != null ? _b : this.getMode();
+    },
+    /** A06 — retire le listener OS (tests / teardown). */
+    disposeModeListener() {
+      stopSystemModeListener();
     }
   };
 
@@ -170,6 +237,13 @@
     var _a2, _b;
     return (_b = (_a2 = node == null ? void 0 : node.closest) == null ? void 0 : _a2.call(node, selector)) != null ? _b : null;
   };
+  function cssEscape(value) {
+    if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
+      return CSS.escape(value);
+    }
+    return String(value).replace(/([\0-\x1f\x7f-\x9f!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~])/g, "\\$1");
+  }
+  var interactionsRegistry = /* @__PURE__ */ new WeakMap();
   function setExpanded(button, expanded) {
     button == null ? void 0 : button.setAttribute("aria-expanded", String(expanded));
   }
@@ -178,14 +252,26 @@
     dropdown.classList.remove("is-open");
     setExpanded(query(dropdown, SELECTORS.dropdownToggle), false);
   }
+  function setBackgroundInert(drawer, inert) {
+    var _a2, _b, _c;
+    const rootNode = (_b = (_a2 = drawer == null ? void 0 : drawer.getRootNode) == null ? void 0 : _a2.call(drawer)) != null ? _b : document;
+    const host = (_c = rootNode.body) != null ? _c : rootNode.documentElement;
+    if (!host || !drawer) return;
+    for (const child of host.children) {
+      if (child === drawer || child.contains(drawer) || drawer.contains(child)) continue;
+      if (inert) child.setAttribute("inert", "");
+      else child.removeAttribute("inert");
+    }
+  }
   function closeDrawer(drawer) {
     var _a2, _b;
     if (!drawer) return;
     drawer.classList.remove("is-open");
     drawer.setAttribute("aria-hidden", "true");
-    const opener = (_a2 = drawer._novaOpener) != null ? _a2 : document.querySelector(`[data-nova-drawer-open="${CSS.escape(drawer.id)}"]`);
+    const opener = (_a2 = drawer._novaOpener) != null ? _a2 : drawer.id ? document.querySelector(`[data-nova-drawer-open="${cssEscape(drawer.id)}"]`) : null;
     setExpanded(opener, false);
     drawer.removeAttribute("aria-modal");
+    setBackgroundInert(drawer, false);
     (_b = opener == null ? void 0 : opener.focus) == null ? void 0 : _b.call(opener);
     drawer._novaOpener = null;
   }
@@ -196,12 +282,16 @@
     const toggle = query(header, SELECTORS.headerToggle);
     setExpanded(toggle, open);
     const panelId = toggle == null ? void 0 : toggle.getAttribute("aria-controls");
-    const panel = panelId ? query(header, `#${CSS.escape(panelId)}`) : query(header, ".nova-header-panel");
+    const panel = panelId ? query(header, `#${cssEscape(panelId)}`) : query(header, ".nova-header-panel");
     if (open) focusFirst(panel != null ? panel : header);
     else (_a2 = toggle == null ? void 0 : toggle.focus) == null ? void 0 : _a2.call(toggle);
   }
   function closeHeader(header) {
     setHeaderOpen(header, false);
+  }
+  function isShellOverlayMode() {
+    var _a2, _b;
+    return typeof window !== "undefined" && ((_b = (_a2 = window.matchMedia) == null ? void 0 : _a2.call(window, NOVA_SHELL_OVERLAY_MQ)) == null ? void 0 : _b.matches) === true;
   }
   function setShellNavOpen(shell, open) {
     var _a2;
@@ -211,9 +301,14 @@
     setExpanded(toggle, open);
     const sidebar = query(shell, ".nova-sidebar");
     if (sidebar) {
-      sidebar.setAttribute("aria-hidden", String(!open));
-      if (open) sidebar.setAttribute("aria-modal", "true");
-      else sidebar.removeAttribute("aria-modal");
+      if (isShellOverlayMode()) {
+        sidebar.setAttribute("aria-hidden", String(!open));
+        if (open) sidebar.setAttribute("aria-modal", "true");
+        else sidebar.removeAttribute("aria-modal");
+      } else {
+        sidebar.removeAttribute("aria-hidden");
+        sidebar.removeAttribute("aria-modal");
+      }
     }
     const backdrop = query(shell, SELECTORS.shellBackdrop);
     if (backdrop) backdrop.hidden = !open;
@@ -227,15 +322,88 @@
     var _a2;
     (_a2 = query(container, 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')) == null ? void 0 : _a2.focus();
   }
+  function isFocusable(el) {
+    if (!el || el.disabled || el.hidden) return false;
+    if (el.getAttribute("aria-hidden") === "true") return false;
+    if (el.closest('[hidden], [inert], [aria-hidden="true"]') && !el.closest("[data-nova-drawer].is-open")) {
+      return false;
+    }
+    return true;
+  }
+  function activateTab(list, tab) {
+    var _a2;
+    if (!list || !tab) return;
+    const targetId = tab.getAttribute("aria-controls");
+    if (!targetId) return;
+    const scope = (_a2 = list.closest("[data-nova-tabs]")) != null ? _a2 : list.parentElement;
+    list.querySelectorAll(SELECTORS.tab).forEach((item) => {
+      const selected = item === tab;
+      item.setAttribute("aria-selected", String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    });
+    const controlled = new Set(
+      [...list.querySelectorAll(SELECTORS.tab)].map((item) => item.getAttribute("aria-controls")).filter(Boolean)
+    );
+    scope == null ? void 0 : scope.querySelectorAll('[role="tabpanel"]').forEach((panel) => {
+      if (!controlled.has(panel.id)) return;
+      panel.hidden = panel.id !== targetId;
+    });
+  }
+  function closeTopOverlay(root) {
+    const dialogs = [...root.querySelectorAll("dialog[open]")];
+    if (dialogs.length) {
+      const dialog = dialogs[dialogs.length - 1];
+      if (typeof dialog.close === "function") dialog.close();
+      dialog.removeAttribute("open");
+      return true;
+    }
+    const drawer = root.querySelector("[data-nova-drawer].is-open");
+    if (drawer) {
+      closeDrawer(drawer);
+      return true;
+    }
+    const header = root.querySelector(`${SELECTORS.header}.is-open`);
+    if (header) {
+      closeHeader(header);
+      return true;
+    }
+    const shell = root.querySelector(`${SELECTORS.shell}.is-nav-open`);
+    if (shell) {
+      closeShell(shell);
+      return true;
+    }
+    const dropdown = root.querySelector(`${SELECTORS.dropdown}.is-open`);
+    if (dropdown) {
+      closeDropdown(dropdown);
+      return true;
+    }
+    return false;
+  }
   function createInteractions(root = typeof document !== "undefined" ? document : null) {
     if (!(root == null ? void 0 : root.addEventListener)) return { destroy() {
     } };
+    const existing = interactionsRegistry.get(root);
+    if (existing) return existing;
+    let destroyed = false;
+    let shellMq = null;
+    let shellMqHandler = null;
+    const syncShellA11y = () => {
+      root.querySelectorAll(SELECTORS.shell).forEach((shell) => {
+        const open = shell.classList.contains("is-nav-open");
+        setShellNavOpen(shell, open);
+      });
+    };
+    if (typeof window !== "undefined" && window.matchMedia) {
+      shellMq = window.matchMedia(NOVA_SHELL_OVERLAY_MQ);
+      shellMqHandler = () => syncShellA11y();
+      shellMq.addEventListener("change", shellMqHandler);
+    }
     const onClick = (event) => {
       var _a2;
       const target = event.target;
       const modalOpener = closest(target, SELECTORS.modalOpen);
       if (modalOpener) {
-        const dialog = query(root, `#${CSS.escape(modalOpener.dataset.novaModalOpen)}`);
+        const dialog = query(root, `#${cssEscape(modalOpener.dataset.novaModalOpen)}`);
         if (dialog == null ? void 0 : dialog.showModal) dialog.showModal();
         else if (dialog) dialog.setAttribute("open", "");
         return;
@@ -261,23 +429,13 @@
       const tab = closest(target, SELECTORS.tab);
       if (tab) {
         const list = closest(tab, '[role="tablist"]');
-        const targetId = tab.getAttribute("aria-controls");
-        if (!list || !targetId) return;
-        const scope = list.parentElement;
-        list.querySelectorAll(SELECTORS.tab).forEach((item) => {
-          const selected = item === tab;
-          item.setAttribute("aria-selected", String(selected));
-          item.tabIndex = selected ? 0 : -1;
-        });
-        scope.querySelectorAll('[role="tabpanel"]').forEach((panel) => {
-          panel.hidden = panel.id !== targetId;
-        });
+        activateTab(list, tab);
         return;
       }
       const accordion = closest(target, SELECTORS.accordion);
       if (accordion) {
         const panelId = accordion.getAttribute("aria-controls");
-        const panel = panelId ? query(root, `#${CSS.escape(panelId)}`) : null;
+        const panel = panelId ? query(root, `#${cssEscape(panelId)}`) : null;
         const expanded = accordion.getAttribute("aria-expanded") === "true";
         setExpanded(accordion, !expanded);
         if (panel) panel.hidden = expanded;
@@ -285,13 +443,14 @@
       }
       const drawerOpener = closest(target, SELECTORS.drawerOpen);
       if (drawerOpener) {
-        const drawer = query(root, `#${CSS.escape(drawerOpener.dataset.novaDrawerOpen)}`);
+        const drawer = query(root, `#${cssEscape(drawerOpener.dataset.novaDrawerOpen)}`);
         if (drawer) {
           drawer._novaOpener = drawerOpener;
           drawer.classList.add("is-open");
           drawer.setAttribute("aria-hidden", "false");
           drawer.setAttribute("aria-modal", "true");
           setExpanded(drawerOpener, true);
+          setBackgroundInert(drawer, true);
           focusFirst(drawer);
         }
         return;
@@ -322,10 +481,9 @@
       if (toastTrigger) showToast(toastTrigger.dataset.novaToast, { root, variant: (_a2 = toastTrigger.dataset.novaToastVariant) != null ? _a2 : "info" });
     };
     const onKeydown = (event) => {
-      var _a2, _b;
       const activeDrawer = root.querySelector("[data-nova-drawer].is-open");
       if (event.key === "Tab" && activeDrawer) {
-        const focusable = [...activeDrawer.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((item) => !item.hidden && item.getAttribute("aria-hidden") !== "true");
+        const focusable = [...activeDrawer.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(isFocusable);
         if (focusable.length) {
           const first = focusable[0];
           const last = focusable[focusable.length - 1];
@@ -338,29 +496,31 @@
           }
         }
       }
-      if (event.key.startsWith("Arrow")) {
-        const tab = closest(event.target, SELECTORS.tab);
-        const list = tab && closest(tab, '[role="tablist"]');
-        if (list) {
-          const tabs = [...list.querySelectorAll(SELECTORS.tab)].filter((item) => !item.disabled);
-          const index = tabs.indexOf(tab);
-          const next = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
-          if (index >= 0 && (event.key === "ArrowRight" || event.key === "ArrowLeft" || event.key === "ArrowDown" || event.key === "ArrowUp")) {
-            event.preventDefault();
-            (_a2 = tabs[(index + next + tabs.length) % tabs.length]) == null ? void 0 : _a2.click();
-            (_b = tabs[(index + next + tabs.length) % tabs.length]) == null ? void 0 : _b.focus();
-          }
+      const tab = closest(event.target, SELECTORS.tab);
+      const list = tab && closest(tab, '[role="tablist"]');
+      if (list && (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End")) {
+        const orientation = list.getAttribute("aria-orientation") === "vertical" ? "vertical" : "horizontal";
+        const tabs = [...list.querySelectorAll(SELECTORS.tab)].filter((item) => !item.disabled);
+        const index = tabs.indexOf(tab);
+        if (index < 0) return;
+        let nextIndex = index;
+        if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else if (orientation === "horizontal" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+          nextIndex = (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        } else if (orientation === "vertical" && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+          nextIndex = (index + (event.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length;
+        } else {
+          return;
         }
+        event.preventDefault();
+        const next = tabs[nextIndex];
+        activateTab(list, next);
+        next == null ? void 0 : next.focus();
+        return;
       }
       if (event.key !== "Escape") return;
-      root.querySelectorAll(SELECTORS.dropdown).forEach(closeDropdown);
-      root.querySelectorAll("[data-nova-drawer].is-open").forEach(closeDrawer);
-      root.querySelectorAll(`${SELECTORS.header}.is-open`).forEach(closeHeader);
-      root.querySelectorAll(`${SELECTORS.shell}.is-nav-open`).forEach(closeShell);
-      root.querySelectorAll("dialog[open]").forEach((dialog) => {
-        var _a3;
-        return (_a3 = dialog.close) == null ? void 0 : _a3.call(dialog);
-      });
+      closeTopOverlay(root);
     };
     const onPointer = (event) => {
       if (closest(event.target, SELECTORS.dropdown)) return;
@@ -369,13 +529,22 @@
     root.addEventListener("click", onClick);
     root.addEventListener("keydown", onKeydown);
     root.addEventListener("click", onPointer, true);
-    return {
+    const controller = {
       destroy() {
+        if (destroyed) return;
+        destroyed = true;
         root.removeEventListener("click", onClick);
         root.removeEventListener("keydown", onKeydown);
         root.removeEventListener("click", onPointer, true);
+        if (shellMq && shellMqHandler) {
+          shellMq.removeEventListener("change", shellMqHandler);
+        }
+        root.querySelectorAll("[data-nova-drawer].is-open").forEach(closeDrawer);
+        interactionsRegistry.delete(root);
       }
     };
+    interactionsRegistry.set(root, controller);
+    return controller;
   }
   function showToast(message, { root = typeof document !== "undefined" ? document : null, duration = 4e3, variant = "info" } = {}) {
     var _a2;
