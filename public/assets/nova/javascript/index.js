@@ -6,5 +6,6 @@ export { theme, interactions, createInteractions, showToast };
 export const Nova = { theme, interactions, createInteractions, showToast };
 
 if (typeof window !== 'undefined') {
-  window.Nova = window.Nova ?? Nova;
+  // A02 — fusionner sans écraser les extensions déjà chargées (ex. motion CDN).
+  window.Nova = Object.assign(window.Nova ?? {}, Nova);
 }

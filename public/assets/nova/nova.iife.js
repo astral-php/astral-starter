@@ -1,6 +1,17 @@
 (() => {
   // src/javascript/theme.js
-  var THEMES = /* @__PURE__ */ new Set(["white", "blue", "maroon-light", "red", "indigo", "orange", "green"]);
+  var THEMES = /* @__PURE__ */ new Set([
+    "white",
+    "blue",
+    "maroon-light",
+    "red",
+    "indigo",
+    "orange",
+    "green",
+    "mineral",
+    "cobalt-steel",
+    "ocean"
+  ]);
   var UNIVERS_CANONICAL = /* @__PURE__ */ new Set([
     "editorial-dark",
     "swiss-minimal-light",
@@ -9,7 +20,10 @@
     "dev",
     "premium",
     "family",
-    "atelier-black"
+    "atelier-black",
+    "commerce-editorial",
+    "industrial-precision",
+    "coastal-living"
   ]);
   var UNIVERS_ALIASES = {
     "swiss-light": "swiss-minimal-light",
@@ -20,16 +34,34 @@
     /** Parchment storybook (Family brief) */
     "storybook-parchment": "family",
     /** Studio minimal gold / noir */
-    "atelier-noir": "atelier-black"
+    "atelier-noir": "atelier-black",
+    /** Métier 1.7 */
+    commerce: "commerce-editorial",
+    industrial: "industrial-precision",
+    coastal: "coastal-living"
   };
   var MODES = /* @__PURE__ */ new Set(["light", "dark", "system"]);
   var CANVAS = /* @__PURE__ */ new Set(["brand", "pale"]);
-  var CANVAS_PALE_BLOCKED = /* @__PURE__ */ new Set(["family", "atelier-black", "editorial-dark", "dev"]);
+  var CANVAS_PALE_BLOCKED = /* @__PURE__ */ new Set([
+    "family",
+    "atelier-black",
+    "editorial-dark",
+    "dev",
+    "commerce-editorial",
+    "industrial-precision",
+    "coastal-living"
+  ]);
   var CANVAS_PALE_UNIVERS = /* @__PURE__ */ new Set([
     "swiss-minimal-light",
     "saas-tech-modern",
     "warm-atelier-light",
     "premium"
+  ]);
+  var PALETTE_UNIVERS = /* @__PURE__ */ new Set([
+    "premium",
+    "commerce-editorial",
+    "industrial-precision",
+    "coastal-living"
   ]);
   var NOVA_SHELL_OVERLAY_MQ = "(width <= 64rem)";
   var systemModeMql = null;
@@ -126,9 +158,9 @@
       if (root) delete root.dataset.novaUnivers;
       normalizeThemeState(this);
     },
-    /** Univers « premium » = typo seule ; les couleurs viennent de data-nova-theme */
+    /** Univers direction-only ; les couleurs viennent de data-nova-theme */
     isPaletteUnivers(name = this.getUnivers()) {
-      return resolveUnivers(name != null ? name : "") === "premium";
+      return PALETTE_UNIVERS.has(resolveUnivers(name != null ? name : ""));
     },
     /**
      * Canvas pale — toute couleur Premium (7) + palettes apps + swiss/tech/atelier.
